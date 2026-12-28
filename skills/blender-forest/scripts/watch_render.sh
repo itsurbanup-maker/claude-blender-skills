@@ -11,7 +11,7 @@ while true; do
     recent=$(find "$FRAMES" -name 'f*.png' -size +0 | while read -r f; do echo "$(mtime "$f") $f"; done | sort -n | tail -20)
     k=$(printf '%s\n' "$recent" | wc -l); first=$(printf '%s\n' "$recent" | head -1 | cut -d' ' -f1); last=$(printf '%s\n' "$recent" | tail -1 | cut -d' ' -f1)
     left=$(((TOTAL - n) * (last - first) / (k - 1)))
-    printf '  Speed       : %s s per frame\n' "$(awk "BEGIN{printf \"%.1f\", ($last - $first) / ($k - 1)}")"
+    printf '  Speed       : %s s per frame\n' "$(awk -v a="$first" -v b="$last" -v k="$k" 'BEGIN {printf "%.1f", (b - a) / (k - 1)}')"
     printf '  Time left   : %dh %02dm\n  Finishes at : %s\n' $((left / 3600)) $((left % 3600 / 60)) "$(clock $(($(date +%s) + left)))"
     printf '  Last frame  : %s\n' "$(printf '%s\n' "$recent" | tail -1 | sed 's/.*\///')"
   else echo "  Speed       : measuring... (first frame loads the forest)"; fi

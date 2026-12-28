@@ -26,7 +26,7 @@ LOG=build/render_all.log
 # wait for any other background Blender render to finish (GPU is shared)
 while other_render; do sleep 20; done
 enc() { # name first last
-  local n=$1 s=$2 e=$3; local cnt=$((e - s + 1)); local off=$(awk "BEGIN{printf \"%.6f\", ($s-1)/30}"); local dur=$(awk "BEGIN{printf \"%.6f\", $cnt/30}")
+  local n=$1 s=$2 e=$3; local cnt=$((e - s + 1)); local off=$(awk -v n=$((s - 1)) 'BEGIN {printf "%.6f", n / 30}'); local dur=$(awk -v n=$cnt 'BEGIN {printf "%.6f", n / 30}')
   ffmpeg -v error -y -framerate 30 -start_number $s -i $FR/f_%04d.png -ss $off -i audio/mix.wav -frames:v $cnt -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k -t $dur video/$n.mp4
 }
 for spec in "shot3 152 211" "shot4 212 331" "shot5 332 436" "shot6 437 600"; do
