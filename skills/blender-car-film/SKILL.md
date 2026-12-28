@@ -19,7 +19,8 @@ school and a hospital, parks at the house, the engine turns off and the porch li
 
 ## 0. Setup and the live bridge
 
-- Blender 5.x (made on 5.2), an NVIDIA GPU (OptiX), Python 3, `ffmpeg`. Project folder `~/blender-car-film`.
+- Blender 5.x (made on 5.2), a GPU, Python 3, `ffmpeg`. Project folder `~/blender-car-film`. Made on NVIDIA (OptiX); `11_fast_render.py` picks
+  the first backend the machine has (OptiX, CUDA, HIP, Metal, oneAPI, else CPU) and saves it in Blender's preferences for the render queue.
 - In Blender's Text Editor, open and run `tools/bridge.py`: a tiny listener on `127.0.0.1:9876` that runs the Python it receives on
   Blender's main thread and sends back the output.
 - From a terminal: `python tools/send.py scripts/01_world.py`. Claude sends each script and sees the result live in your Blender.
@@ -57,13 +58,17 @@ Cold blue night, warm orange streetlight, warm porch light. Two short voice line
 
 ## 3. Render: 5-8 hour estimate -> about 1 hour
 
-- Adaptive sampling + OptiX AI denoise; 24-30 samples are enough at night.
+- Adaptive sampling + AI denoise (OptiX on NVIDIA, OpenImageDenoise everywhere else); 24-30 samples are enough at night.
 - Fewer light bounces (it's night).
 - **Bake the snow particles to disk once.** Without it every frame re-simulates the snow: 158 s -> about 6 s per frame.
 - Camera and distance culling.
 - 600 frames at 2560x1072, 30 fps, rendered in background Blender from the saved file.
 - `tools/render_all.sh` renders every remaining shot one by one and encodes each shot and the full film. It is resumable: run it again
   after a power cut. `tools/progress.ps1` opens a progress window, `tools/stay_awake.ps1` keeps the PC awake until the film exists.
+- **macOS / Linux:** `render_all.sh` runs there too (on macOS it keeps the Mac awake by itself), with `tools/progress.sh` and `tools/stay_awake.sh`.
+  It finds Blender in `/Applications`; set `BLENDER=/path/to/blender` if it is somewhere else. It expects `scripts/render_frames.py` in `build/`.
+- **Mac profile (Apple Silicon, or any small GPU):** `FILM_PCT=75 bash tools/render_all.sh` renders 1920x804 into `frames_75/`. It renders shots 3-6
+  and then the whole film, so render frames 1-151 the same way first. Time a few frames before promising a total: the hour above is from an RTX 5070.
 - `scripts/render_clay.py`: white clay breakdown render (EEVEE) for the "how it was made" part.
 
 ## 4. Sound

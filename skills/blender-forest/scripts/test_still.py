@@ -4,6 +4,8 @@
 """
 import bpy, sys, os, math, ctypes
 from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cycles_device import use_best_gpu
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 out = argv[0] if argv else os.path.join(os.path.expanduser("~"), "blender-forest", "scene", "tests", "still.png")
@@ -17,12 +19,9 @@ except Exception:
     pass
 
 sc = bpy.context.scene
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "OPTIX"
-prefs.get_devices()
-for d in prefs.devices:
-    d.use = d.type == "OPTIX"
-sc.cycles.device = "GPU"
+backend, denoiser = use_best_gpu(sc)
+if backend != "OPTIX":
+    sc.cycles.denoiser = denoiser   # forest.blend may have been saved with the OptiX denoiser
 
 cam = sc.camera
 if cam is None:

@@ -23,7 +23,8 @@ for that shot. Names inside them (`forest.blend`, his material and collection na
 
 ## 0. Setup
 
-- Blender 5.x (made on 5.2), an NVIDIA GPU (OptiX), Python 3, `ffmpeg`.
+- Blender 5.x (made on 5.2), a GPU, Python 3, `ffmpeg`. Made on NVIDIA (OptiX); `scripts/cycles_device.py` picks what the machine has:
+  OptiX, CUDA, HIP (AMD), Metal (Apple), oneAPI (Intel), else CPU. Keep that file next to the other scripts. `CYCLES_BACKEND=CPU` forces one.
 - Project folder `~/blender-forest` (the scripts use it as `ROOT`): `scene/forest.blend`, `assets/`, `research/`, `render/`.
 - Background runs: `blender -b scene/forest.blend --python scripts/<script>.py`. For a live session, use the bridge from the
   `blender-film` skill (`tools/bridge.py` + `tools/send.py`).
@@ -96,8 +97,13 @@ Change numbers in the JSON, not the script.
   first). 390 frames took about 3 hours overnight.
 - `watch_render.ps1` shows frames done, speed and time left. `stay_awake_encode.ps1` keeps the PC awake (no settings changed) and makes
   the MP4 at the end. `screen_guard.ps1` keeps the monitor off while nobody is using the PC.
+- **macOS / Linux:** the same four helpers as `render_final.sh`, `watch_render.sh`, `stay_awake_encode.sh` and `screen_guard.sh` (macOS only).
+- **Mac profile (Apple Silicon):** on macOS those scripts render 1920x1080 with textures limited to 2048 px, because the forest shares its memory
+  with the system. Frames go to `render/final_1920`. For the full version: `FINAL_WIDTH=2560 FINAL_TEXTURES=OFF bash scripts/render_final.sh`
+  (set the same variables for the watch and encode scripts). Benchmark two frames before promising a time, the timings above are from an
+  RTX 5070. Keep a laptop open and plugged in: `caffeinate` does not stop the sleep of a closed lid.
 - Preview first: `render_clay.py` renders a grey clay (Workbench) version of the whole clip in about 4 minutes. `preview.py` makes a
-  fast low-quality animation preview to check timing and cuts.
+  fast low-quality animation preview to check timing and cuts. To see possible looks on top of the clay, use the `blender-ai-preview` skill.
 
 ## 10. Sound
 

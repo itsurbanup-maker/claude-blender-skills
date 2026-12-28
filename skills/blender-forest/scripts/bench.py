@@ -5,6 +5,8 @@
 Prints BENCH <frame> <seconds>. Always 2560x1440, full textures, persistent data.
 """
 import bpy, sys, os, json, time, ctypes
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cycles_device import use_best_gpu
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 out_dir, frames = argv[0], [int(f) for f in argv[1:]]
@@ -16,13 +18,8 @@ except Exception:
     pass
 
 sc = bpy.context.scene
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "OPTIX"
-prefs.get_devices()
-for d in prefs.devices:
-    d.use = d.type == "OPTIX"
+backend, denoiser = use_best_gpu(sc)
 cy = sc.cycles
-cy.device = "GPU"
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2560, 1440, 100
 sc.render.use_simplify = False
 sc.render.use_persistent_data = True
@@ -32,7 +29,7 @@ cy.samples = cfg.get("samples", 256)
 cy.use_adaptive_sampling = True
 cy.adaptive_threshold = cfg.get("threshold", 0.01)
 cy.use_denoising = True
-cy.denoiser = cfg.get("denoiser", "OPTIX")
+cy.denoiser = cfg.get("denoiser", denoiser)     # "OPTIX" exists on NVIDIA RTX only
 if cy.denoiser == "OPENIMAGEDENOISE":
     try:
         cy.denoising_use_gpu = True

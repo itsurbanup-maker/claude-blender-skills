@@ -4,6 +4,8 @@
 Writes <out_dir>/p####.png (skips frames already rendered, so it resumes after a power cut).
 """
 import bpy, sys, os, ctypes
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cycles_device import use_best_gpu
 
 out_dir = sys.argv[sys.argv.index("--") + 1]
 try:
@@ -13,17 +15,12 @@ except Exception:
     pass
 
 sc = bpy.context.scene
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "OPTIX"
-prefs.get_devices()
-for d in prefs.devices:
-    d.use = d.type == "OPTIX"
+backend, denoiser = use_best_gpu(sc)
 cy = sc.cycles
-cy.device = "GPU"
 cy.samples = 4
 cy.use_adaptive_sampling = False
 cy.use_denoising = True
-cy.denoiser = "OPTIX"
+cy.denoiser = denoiser
 cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces = 3, 1, 1
 cy.transmission_bounces, cy.transparent_max_bounces = 2, 4
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 960, 540, 100

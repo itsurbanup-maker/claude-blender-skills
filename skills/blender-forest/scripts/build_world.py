@@ -6,6 +6,8 @@ Writes scene/forest.blend. Re-runnable: always rebuilds from scratch.
 """
 import bpy, bmesh, math, os, sys, ctypes
 from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cycles_device import use_best_gpu
 
 ROOT = os.path.join(os.path.expanduser("~"), "blender-forest")
 ASSETS = os.path.join(ROOT, "assets")
@@ -202,19 +204,14 @@ def colour_management():
 def render_settings():
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "OPTIX"
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = d.type == "OPTIX"
-    sc.cycles.device = "GPU"
+    backend, denoiser = use_best_gpu(sc)
     sc.render.fps = 30
     sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
     sc.cycles.samples = 256
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.adaptive_threshold = 0.01
     sc.cycles.use_denoising = True
-    sc.cycles.denoiser = "OPTIX"
+    sc.cycles.denoiser = denoiser
     sc.render.use_motion_blur = True
     # Keep the CPU free for your other apps.
     sc.render.threads_mode = "FIXED"

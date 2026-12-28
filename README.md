@@ -1,7 +1,7 @@
 # Claude Blender Skills
 
-Free Claude skills that make **realistic Blender animations**. Each one is the complete workflow behind one of my YouTube videos,
-with the real scripts that made the shot. Install a skill, tell Claude your idea, and it plans, builds, lights, animates and
+Free Claude skills that make **realistic Blender animations**. The three film skills are the complete workflows behind my YouTube videos,
+with the real scripts that made the shots. Install a skill, tell Claude your idea, and it plans, builds, lights, animates and
 renders the scene in your Blender. You don't need to watch the videos first.
 
 ![Clay vs final render of the night FPV drone shot](docs/img/thumbnail.jpg)
@@ -11,6 +11,7 @@ renders the scene in your Blender. You don't need to watch the videos first.
 | [`blender-film`](skills/blender-film/SKILL.md) | 10 s night FPV drone shot through a city: storyboard, real physics path, night lighting, sound designed from the 3D motion, overnight render, white clay build-up reveal | [How I Built This Insane Realistic Animation Using Claude in Blender](https://www.youtube.com/watch?v=ZN-Ugd-4HDM) |
 | [`blender-forest`](skills/blender-forest/SKILL.md) | Ultra-realistic forest with a car driving through it, built by following a long tutorial: own scatter system, own car rig, render benchmark | [How to Make an Ultra-Realistic 3D Environment Using Claude](https://www.youtube.com/watch?v=Udahf4a0UwQ) |
 | [`blender-car-film`](skills/blender-car-film/SKILL.md) | 20 s cinematic story film on a snowy night: real car model, set built in Python, snow particles, 6 hand-held cameras, render from 5-8 h down to 1 h | [How I Built This 3D Short Film With Claude in Blender](https://www.youtube.com/watch?v=BagZ55ac4xs) |
+| [`blender-ai-preview`](skills/blender-ai-preview/SKILL.md) | A look preview from a clay render: same camera and layout, the look from a prompt, with NVIDIA Cosmos (free limited trial, uploads the clip to NVIDIA) | - |
 
 <p>
 <img src="docs/img/night_final.jpg" width="32%" alt="Night city drone shot">
@@ -27,6 +28,7 @@ renders the scene in your Blender. You don't need to watch the videos first.
 - [The skills in detail](#the-skills-in-detail)
 - [Rules that make it look real](#rules-that-make-it-look-real)
 - [Render without losing a night](#render-without-losing-a-night)
+- [Mac and Linux](#mac-and-linux)
 - [Safety](#safety)
 - [FAQ](#faq)
 - [Credits](#credits)
@@ -37,6 +39,7 @@ renders the scene in your Blender. You don't need to watch the videos first.
   The workflows also work in a normal Claude chat: Claude writes the scripts, you run them.
 - **Blender 4.4 or newer** (everything was made on Blender 5.2), free from blender.org.
 - **A GPU** for Cycles. All three films were rendered on one NVIDIA RTX 5070 (12 GB). Smaller GPUs work, renders just take longer.
+  The scripts pick OptiX, CUDA, HIP, Metal or oneAPI by themselves.
 - **Python 3** and **ffmpeg** on your PATH. `numpy` and `scipy` for the physics and sound steps of `blender-film`.
 - **Your own assets**: a city or environment pack you own, or free CC0 assets from Poly Haven. No paid add-ons are needed.
 
@@ -157,6 +160,15 @@ Full steps and scripts: [`skills/blender-forest`](skills/blender-forest/SKILL.md
 
 Full steps and scripts: [`skills/blender-car-film`](skills/blender-car-film/SKILL.md).
 
+### `blender-ai-preview`: see the look before the long render
+
+1. Take a clay render from any of the skills above: a video, a frame folder or one still.
+2. `--dry-run` prepares the clip and prints the request. Nothing is sent.
+3. After your yes, the clip goes to NVIDIA Cosmos: the outlines keep your camera and layout, the prompt decides light, weather and materials.
+4. Choose a direction from 2-3 previews, then build that look in Blender. The film is still the real render.
+
+Full steps and script: [`skills/blender-ai-preview`](skills/blender-ai-preview/SKILL.md).
+
 ## Rules that make it look real
 
 - **Storyboard before Blender.** Every later decision gets checked against it.
@@ -176,8 +188,25 @@ Full steps and scripts: [`skills/blender-car-film`](skills/blender-car-film/SKIL
 - Benchmark first. Denoising often lets you halve the samples with no visible difference.
 - Bake particle and physics caches to disk before the final render.
 - Persistent data keeps a heavy scene in GPU memory between frames.
-- A progress window shows frames done and time left; the stay-awake scripts keep Windows awake without changing any settings.
+- A progress window shows frames done and time left; the stay-awake scripts keep the computer awake without changing any settings.
 - After the render, check that every frame exists and none is black or broken before you encode.
+
+## Mac and Linux
+
+- **GPU:** the render scripts use the first Cycles backend your machine has: OptiX, CUDA, HIP, Metal, oneAPI, then CPU. On NVIDIA RTX nothing changes.
+  Without OptiX the denoiser is OpenImageDenoise. `CYCLES_BACKEND=CPU` (or any other name) forces one.
+- **Helpers:** every Windows helper has a shell version next to it.
+
+  | Windows | macOS / Linux |
+  |---|---|
+  | `blender-forest`: `render_final.cmd`, `watch_render.ps1`, `stay_awake_encode.ps1`, `screen_guard.ps1` | `render_final.sh`, `watch_render.sh`, `stay_awake_encode.sh`, `screen_guard.sh` (macOS only) |
+  | `blender-car-film`: `progress.ps1`, `stay_awake.ps1` | `progress.sh`, `stay_awake.sh` (`render_all.sh` runs on all three) |
+  | `blender-film`: `render_window.ps1` | `render_window.sh` (in the terminal) |
+
+- **Apple Silicon profile:** the GPU shares its memory with the system, so render 1080p with 2K textures and use EEVEE or Workbench for previews.
+  `blender-forest` does this by default on macOS, `blender-car-film` with `FILM_PCT=75`.
+- `caffeinate` keeps a Mac awake during a render, but not with the lid closed. Leave a laptop open, plugged in and with air around it.
+- On a Mac, `python` is usually called `python3`.
 
 ## Safety
 
@@ -185,16 +214,16 @@ Full steps and scripts: [`skills/blender-car-film`](skills/blender-car-film/SKIL
 - The bridge only listens on `127.0.0.1` (your own PC). Stop it by closing Blender.
 - Open any `.blend` you download with `--disable-autoexec` first, and check it for embedded scripts.
 - Scripts that call ElevenLabs read your key from the `ELEVENLABS_API_KEY` environment variable. No keys are stored in this repo.
+- `blender-ai-preview` uploads your clip and prompt to NVIDIA. It asks first, has a `--dry-run`, and reads its key from `NVIDIA_API_KEY`.
 
 ## FAQ
 
 **Do I need the same assets?** No. Object and material names in the scripts come from the original scenes. Tell Claude what you
 have and it adapts the scripts.
 
-**Mac or Linux?** The Blender and Python parts work everywhere. The `.ps1` and `.cmd` helpers are Windows-only. Ask Claude for the
-shell version.
+**Mac or Linux?** Yes. See [Mac and Linux](#mac-and-linux).
 
-**No NVIDIA GPU?** Use Cycles with your GPU's backend (Metal, HIP) or EEVEE for previews. Renders take longer.
+**No NVIDIA GPU?** The scripts use your GPU's backend by themselves (Metal, HIP, oneAPI). Renders take longer; use EEVEE for previews.
 
 **How much Claude usage does it take?** The 20-second car film used about 20% of a weekly Claude limit.
 

@@ -4,6 +4,8 @@
 Writes <out_dir>/r####.png (#### = timeline frame).
 """
 import bpy, sys, os, ctypes
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cycles_device import use_best_gpu
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 out_dir, samples, width = argv[0], int(argv[1]), int(argv[2])
@@ -16,12 +18,7 @@ except Exception:
     pass
 
 sc = bpy.context.scene
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "OPTIX"
-prefs.get_devices()
-for d in prefs.devices:
-    d.use = d.type == "OPTIX"
-sc.cycles.device = "GPU"
+backend, denoiser = use_best_gpu(sc)
 sc.cycles.samples = samples
 sc.render.resolution_x, sc.render.resolution_y = width, round(width * 9 / 16)
 sc.render.resolution_percentage = 100
@@ -31,7 +28,7 @@ else:
     sc.render.use_simplify = True
     sc.cycles.texture_limit_render = "2048"
 sc.cycles.use_denoising = True
-sc.cycles.denoiser = "OPTIX"
+sc.cycles.denoiser = denoiser
 sc.render.image_settings.file_format = "PNG"
 # Keep the static forest (730k instances, BVH, textures) on the GPU between frames instead of
 # rebuilding it on the CPU for every frame - that rebuild was most of the render time.

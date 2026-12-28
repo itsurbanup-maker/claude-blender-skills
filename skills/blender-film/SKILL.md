@@ -13,6 +13,7 @@ scene - rename them for yours.
 ## 0. Setup
 
 - Blender 4.4+ (made on 5.2), a GPU for Cycles, Python 3 + `ffmpeg` on PATH (+ `numpy`, `scipy` for the sound step).
+  These scripts use the GPU chosen in Blender: Preferences > System > Cycles Render Devices (OptiX, CUDA, HIP, Metal or oneAPI). Set it once.
 - **Live bridge** (Claude drives the open Blender, you watch): in Blender's Text Editor run `tools/bridge.py` (listens on
   127.0.0.1:9876). Then from a terminal: `python tools/send.py scripts/06_night.py` or `python tools/send.py -c "print(bpy.data.filepath)"`.
 - Set `FILM_ROOT` to your project folder (default `~/blender-film`): `scene/`, `render/`, `audio/`, `research/` live there.
@@ -85,7 +86,10 @@ into `audio/motion.json`; `12_build_sfx.py` drives the mix from it:
   from every shot camera, GPU denoising. No visible change.
 - Render **six test stills at final quality** first and check them.
 - `10_render_edit.py` renders only the frames the edit uses (shot list = camera + frame range), resumable, and writes
-  `render/status.json`; `tools/render_window.ps1` (Windows) shows a clean progress panel: %, time left, last finished frame.
+  `render/status.json`; `tools/render_window.ps1` (Windows) shows a clean progress panel: %, time left, last finished frame
+  (macOS / Linux: `tools/render_window.sh` in a terminal).
+- Apple Silicon: pass a width of 1920 instead of 2560 to `10_render_edit.py`, and start the render with `caffeinate -i` so the Mac stays awake
+  (lid open, plugged in).
 - After the render: check every frame exists, no black/broken frames (brightness per frame, jumps only at planned cuts), sound
   matches the approved mix, loudness ready for YouTube. Only then encode + (if you asked for it) shut the PC down.
 
