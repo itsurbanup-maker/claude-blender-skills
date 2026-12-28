@@ -16,7 +16,7 @@ while true; do
     printf '  Last frame  : %s\n' "$(printf '%s\n' "$recent" | tail -1 | sed 's/.*\///')"
   else echo "  Speed       : measuring... (first frame loads the forest)"; fi
   if [ "$n" -ge $TOTAL ]; then printf '\n  DONE - all frames rendered.\n'
-  elif pgrep -f 'render_final\.py' >/dev/null; then echo "  Blender     : rendering"
+  elif rendering; then echo "  Blender     : rendering"
   else printf '  Blender     : not running\n\n  Stopped? Run render_final.sh again; it resumes from the last frame.\n'; fi
   printf '\n  (this window only watches; closing it does not stop the render)\n'
   sleep 10

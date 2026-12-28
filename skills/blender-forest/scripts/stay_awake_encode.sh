@@ -10,7 +10,7 @@ fi
 . "$(dirname "$0")/render_env.sh"
 LOG=$ROOT/render/stay_awake.log
 echo "started $(date)" > "$LOG"
-while pgrep -f 'render_final\.py' >/dev/null; do sleep 60; done
+while rendering; do sleep 60; done
 n=$(count_done)
 echo "render ended $(date), frames $n" >> "$LOG"
 if [ "$n" -ge $TOTAL ]; then

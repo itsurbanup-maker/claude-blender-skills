@@ -20,7 +20,7 @@ p() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else echo "$1"; fi
 other_render() { # true while another background Blender is rendering
   if command -v powershell >/dev/null; then
     powershell -NoProfile -c "if (Get-CimInstance Win32_Process -Filter \"Name='blender.exe'\" | ?{ \$_.CommandLine -match ' -b ' }) { exit 0 } else { exit 1 }"
-  else pgrep -f '[Bb]lender (.* )?(-b|--background) ' >/dev/null; fi
+  else ps -axo command= | grep -E '^[^ ]*[Bb]lender( .*)? (-b|--background)( |$)' >/dev/null; fi
 }
 LOG=build/render_all.log
 # wait for any other background Blender render to finish (GPU is shared)

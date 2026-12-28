@@ -12,4 +12,5 @@ fi
 export FINAL_WIDTH FINAL_TEXTURES
 TOTAL=390
 if [ "$FINAL_WIDTH" = 2560 ]; then FRAMES=$ROOT/render/final_2k; else FRAMES=$ROOT/render/final_$FINAL_WIDTH; fi   # same rule as render_final.py
+rendering() { ps -axo command= | grep -E '^[^ ]*[Bb]lender .*render_final\.py' >/dev/null; }     # is the final render running?
 count_done() { find "$FRAMES" -name 'f*.png' -size +0 2>/dev/null | wc -l | tr -d ' '; }
